@@ -86,11 +86,17 @@ fn exec_scalar(input: &Path, output: &Path) -> anyhow::Result<()> {
     decrypt_single_file(input, output)
 }
 
+fn normalize(path: &Path) -> PathBuf {
+    path.components().filter(|c| *c != std::path::Component::CurDir).collect()
+}
+
 fn exec_vector(
     inputs: &[PathBuf],
     output: &Path,
     preserve_tree_root: Option<&Path>,
 ) -> anyhow::Result<()> {
+    let preserve_tree_root = preserve_tree_root.map(normalize);
+    
     for input in inputs.iter() {
         let input_file_name = input
             .file_name()
@@ -98,7 +104,7 @@ fn exec_vector(
 
         let output = {
             let mut path = output.to_path_buf();
-            match preserve_tree_root {
+            match preserve_tree_root.as_ref() {
                 Some(root) => {
                     path.push(input.strip_prefix(root).unwrap_or(input_file_name.as_ref()));
                 }
