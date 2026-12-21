@@ -1,6 +1,6 @@
-.PHONY: fmt-ci
-fmt-ci:
-	npx prettier .github --write
+.PHONY: fmt
+fmt:
+	pnpx oxfmt .github
 
 .PHONY: build-release-windows
 build-release-windows:
